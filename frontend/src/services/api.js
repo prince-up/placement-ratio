@@ -1,0 +1,16 @@
+import axios from 'axios';
+
+const api = axios.create({
+  baseURL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:8081/api',
+});
+
+api.interceptors.request.use((config) => {
+  const token = localStorage.getItem('spms_token');
+  const isPublicAuthRoute = config.url?.startsWith('/auth/login') || config.url?.startsWith('/auth/register');
+  if (token && !isPublicAuthRoute) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
+});
+
+export default api;
